@@ -1,2 +1,223 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Toska Laundry</title><style>*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#f1f5f9;color:#1e293b;padding-bottom:90px}header{background:#0ea5e9;color:white;padding:18px 16px}header h1{font-size:22px}.tabs{display:flex;gap:8px;padding:12px;overflow-x:auto}.tabs button{border:0;background:white;padding:10px 14px;border-radius:999px;font-weight:700}.tabs button.active{background:#0ea5e9;color:white}.card{background:white;margin:12px;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}h2{font-size:17px;margin-bottom:10px}label{font-size:13px;font-weight:600;display:block;margin-top:10px}input,select{width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:10px;margin-top:5px}.btn{width:100%;background:#0ea5e9;color:white;border:0;padding:13px;border-radius:12px;font-weight:800;margin-top:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f8fafc;border-radius:12px;padding:12px;text-align:center}.stat b{font-size:20px;display:block}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}.badge{padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#fef9c3}.badge.done{background:#dcfce7}.small{font-size:12px;color:#64748b}.flex{display:flex;gap:8px}.del{background:#fee2e2;color:#dc2626;border:0;padding:6px 10px;border-radius:8px}.doneBtn{background:#dcfce7;color:#15803d;border:0;padding:6px 10px;border-radius:8px}.hidden{display:none}</style></head><body><header><h1>Toska Laundry</h1><p>Catat, Lacak & Rekap Laundry Harian</p></header><div class="tabs"><button class="active" onclick="showTab('home',this)">Beranda</button><button onclick="showTab('transaksi',this)">Transaksi</button><button onclick="showTab('karpet',this)">Rekap Karpet</button><button onclick="showTab('riwayat',this)">Riwayat</button></div><div id="home" class="page"><div class="card"><div class="row"><div class="stat"><b id="statHari">0</b><span>Transaksi Hari Ini</span></div><div class="stat"><b id="statOmset">Rp 0</b><span>Omset Hari Ini</span></div></div></div><div class="card"><h2>Tambah Transaksi Baru</h2><label>Nama Pelanggan</label><input id="nama" placeholder="Contoh: Ibu Ani"><label>Jenis Layanan</label><select id="layanan"><option>Cuci Kering - Rp 8.000/kg</option><option>Cuci Setrika - Rp 12.000/kg</option><option>Setrika Saja - Rp 7.000/kg</option><option>Karpet - Rp 25.000/m2</option><option>Bed Cover - Rp 35.000/pcs</option><option>Boneka - Rp 30.000/pcs</option></select><div class="row"><div><label>Berat / Jumlah</label><input id="qty" type="number" value="1"></div><div><label>Total Harga (Rp)</label><input id="harga" type="number" placeholder="25000"></div></div><button class="btn" onclick="tambah()">+ Simpan Transaksi</button></div></div><div id="transaksi" class="page hidden"><div class="card"><h2>Transaksi Berjalan</h2><div id="listProses"></div></div></div><div id="karpet" class="page hidden"><div class="card"><h2>Rekap Karpet</h2><div class="row"><div class="stat"><b id="karpetTotal">0</b><span>Total Item Karpet</span></div><div class="stat"><b id="karpetOmset">Rp 0</b><span>Omset Karpet</span></div></div><table><tr><th>Tanggal</th><th>Pelanggan</th><th>Layanan</th><th>Harga</th><th>Status</th></tr><tbody id="listKarpet"></tbody></table></div><div class="card"><h2>Tambah Karpet Cepat</h2><label>Nama Pelanggan</label><input id="kNama"><label>Jenis Karpet</label><select id="kJenis"><option>Karpet Tipis</option><option>Karpet Tebal</option><option>Karpet Masjid</option><option>Bed Cover</option><option>Boneka</option></select><label>Harga (Rp)</label><input id="kHarga" type="number" placeholder="25000"><button class="btn" style="background:#22c55e" onclick="tambahKarpet()">+ Simpan Karpet</button></div></div><div id="riwayat" class="page hidden"><div class="card"><h2>Semua Riwayat</h2><div class="flex"><button class="btn" onclick="exportData()" style="background:#0f172a">Export / Salin Data</button><button class="btn" style="background:#f59e0b" onclick="hapusSemua()">Hapus Semua</button></div><table><tr><th>Tanggal</th><th>Nama</th><th>Layanan</th><th>Harga</th><th>Aksi</th></tr><tbody id="listSemua"></tbody></table></div></div><script>let data=JSON.parse(localStorage.getItem('toska')||'[]');function save(){localStorage.setItem('toska',JSON.stringify(data));render()}function rupiah(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}function showTab(id,btn){document.querySelectorAll('.page').forEach(e=>e.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}function tambah(){let nama=document.getElementById('nama').value.trim();let layanan=document.getElementById('layanan').value;let harga=document.getElementById('harga').value;if(!nama||!harga){alert('Isi nama & harga dulu!');return}data.unshift({nama,layanan,harga:Number(harga),tanggal:new Date().toLocaleDateString('id-ID'),status:'Proses'});document.getElementById('nama').value='';document.getElementById('harga').value='';save();alert('Tersimpan!')}function tambahKarpet(){let nama=document.getElementById('kNama').value.trim();let jenis=document.getElementById('kJenis').value;let harga=document.getElementById('kHarga').value;if(!nama||!harga){alert('Isi nama & harga karpet!');return}data.unshift({nama,layanan:'Karpet - '+jenis,harga:Number(harga),tanggal:new Date().toLocaleDateString('id-ID'),status:'Proses'});document.getElementById('kNama').value='';document.getElementById('kHarga').value='';save();alert('Karpet tersimpan!')}function selesai(i){data[i].status='Selesai';save()}function hapus(i){if(confirm('Hapus?')){data.splice(i,1);save()}}function hapusSemua(){if(confirm('Hapus SEMUA?')){data=[];save()}}function exportData(){let t='REKAP TOSKA\n\n'+data.map(d=>d.tanggal+' | '+d.nama+' | '+d.layanan+' | '+rupiah(d.harga)+' | '+d.status).join('\n');navigator.clipboard.writeText(t).then(()=>alert('Tersalin!'))}function render(){let hari=new Date().toLocaleDateString('id-ID');let hariIni=data.filter(d=>d.tanggal===hari);document.getElementById('statHari').innerText=hariIni.length;document.getElementById('statOmset').innerText=rupiah(hariIni.reduce((a,b)=>a+b.harga,0));let karpet=data.filter(d=>d.layanan.toLowerCase().includes('karpet')||d.layanan.toLowerCase().includes('bed cover')||d.layanan.toLowerCase().includes('boneka'));document.getElementById('karpetTotal').innerText=karpet.length;document.getElementById('karpetOmset').innerText=rupiah(karpet.reduce((a,b)=>a+b.harga,0));document.getElementById('listKarpet').innerHTML=karpet.map(d=>`<tr><td>${d.tanggal}</td><td>${d.nama}</td><td>${d.layanan}</td><td>${rupiah(d.harga)}</td><td><span class="badge ${d.status==='Selesai'?'done':''}">${d.status}</span></td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">Belum ada data karpet</td></tr>';document.getElementById('listProses').innerHTML=data.map((d,i)=>d.status==='Proses'?`<div style="border:1px solid #e2e8f0;padding:12px;border-radius:12px;margin-top:10px"><b>${d.nama}</b> - ${d.layanan}<br><span class="small">${d.tanggal} - ${rupiah(d.harga)}</span><br><div class="flex" style="margin-top:8px"><button class="doneBtn" onclick="selesai(${i})">Selesai</button><button class="del" onclick="hapus(${i})">Hapus</button></div></div>`:'').join('')||'<p class="small">Tidak ada transaksi berjalan</p>';document.getElementById('listSemua').innerHTML=data.map((d,i)=>`<tr><td>${d.tanggal}</td><td>${d.nama}</td><td>${d.layanan}</td><td>${rupiah(d.harga)}</td><td><button class="del" onclick="hapus(${i})">x</button></td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">Belum ada data</td></tr>'}render();</script></body></html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLMS Toska Laundry</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{margin:0;background:#f1f5f9;color:#1e293b;padding-bottom:40px}
+header{background:#111;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+header small{display:block;font-size:11px;color:#94a3b8}header b{font-size:15px}
+.tabs{display:flex;gap:6px;padding:10px;background:#fff;overflow-x:auto}
+.tabs button{flex:1;min-width:78px;padding:11px 4px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;color:#0284c7;font-size:13px}
+.tabs button.active{background:#0f766e;color:#fff;border-color:#0f766e}.tabs small{display:block;font-weight:600;font-size:11px}
+.box{background:#fff;margin:12px;border-radius:14px;padding:18px;border:1px solid #e2e8f0}
+.box h2{margin:0 0 4px;font-size:18px}.box p{margin:0 0 14px;font-size:13px;color:#64748b;line-height:1.5}
+label{display:block;font-size:12px;font-weight:800;letter-spacing:.5px;margin:16px 0 8px;color:#334155}
+input,select{width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;outline:none;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.opt{border:1px solid #cbd5e1;border-radius:10px;padding:13px 4px;text-align:center;cursor:pointer;font-weight:700;background:#f8fafc;color:#0284c7;font-size:14px}
+.opt.active{background:#0f766e;color:#fff;border-color:#0f766e}
+.opt2{background:#fff;color:#334155}.opt2.active{background:#0f766e;color:#fff}
+.info{background:#ccfbf1;border-radius:10px;padding:14px;font-size:13px;margin-top:16px;line-height:1.5}.info b{font-size:15px}
+.btn{width:100%;background:#0f766e;color:#fff;border:none;padding:15px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;margin-top:16px}
+.btn-orange{background:#ea580c}.btn-green{background:#22c55e}.btn2{background:#fff;color:#334155;border:1px solid #cbd5e1}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px}.card b{font-size:16px;display:block;margin-top:4px}.card span{font-size:10px;color:#64748b;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}th{text-align:left;padding:10px 6px;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:11px}td{padding:10px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px}
+.lap-head{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin:10px 0}.lap-head h1{margin:0;font-size:26px}
+.lap-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:14px}.red{color:#dc2626;font-weight:800}
+.profit{background:#ccfbf1;border-radius:10px;padding:14px;display:flex;justify-content:space-between;font-weight:800;margin-top:12px}
+.laci{background:#fef9c3;border-radius:10px;padding:14px;display:flex;justify-content:space-between;font-weight:800;margin-top:10px}
+.hutang{background:#e9d5ff;border-radius:10px;padding:14px;display:flex;justify-content:space-between;font-weight:800;margin-top:10px}
+.rincian h3{margin:22px 0 6px;font-size:15px}.rincian p{color:#94a3b8;font-size:14px;margin:6px 0}
+.ttd{display:flex;justify-content:space-between;margin-top:28px;font-size:14px}.ttd b{display:block;margin-top:44px}
+.footer{text-align:center;font-size:11px;color:#94a3b8;margin:18px 0 0}.hint{text-align:center;font-size:12px;color:#94a3b8;line-height:1.6;margin-top:14px}
+.hidden{display:none}.del{color:#dc2626;background:none;border:none;font-weight:700;cursor:pointer;padding:0}
+@media print{header,.tabs,#page-input,#page-deposit,#page-karpet,.btn,.btn2,.hint{display:none!important}#page-laporan{display:block!important}body{background:#fff}.box{border:none;margin:0}}
+</style>
+</head>
+<body>
+<header><div style="font-size:22px">⬡</div><div><small>Pega Kouzer</small><b>TLMS Toska Laundry</b></div></header>
+<div class="tabs">
+<button id="tInput" class="active" onclick="tab('input')">Input</button>
+<button id="tDeposit" onclick="tab('deposit')">Deposit</button>
+<button id="tLaporan" onclick="tab('laporan')">Laporan<br><small>Harian</small></button>
+<button id="tKarpet" onclick="tab('karpet')">Rekap<br><small>Karpet</small></button>
+</div>
+
+<!-- 1. INPUT -->
+<div id="page-input">
+<div class="box"><h2>1. Pemasukan - Laundry</h2><p>Isi tagihan & uang yang diterima. Kembalian / kurang bayar otomatis dihitung.</p>
+<label>NAMA PELANGGAN</label><input id="nama" placeholder="Contoh: Bu Budi">
+<label>TOTAL TAGIHAN / HARUS BAYAR (RP)</label><input id="tagihan" type="number" value="50000" oninput="hitung()">
+<label>UANG DITERIMA (RP)</label><input id="bayar" type="number" value="100000" oninput="hitung()">
+<label>METODE PEMBAYARAN</label><div class="row2"><div class="opt opt2 active" id="optCash" onclick="setMetode('CASH')">CASH</div><div class="opt opt2" id="optNon" onclick="setMetode('NON CASH')">NON CASH<small style="display:block;font-weight:400;font-size:11px">QRIS / Transfer</small></div></div>
+<div class="info"><b id="txtKembali">Kembalian: Rp 50.000</b><br><span id="txtKembali2">Pelanggan bayar lebih. Pilih di bawah: dikasihkan langsung atau dititip jadi Deposit?</span></div>
+<label>KEMBALIAN DIAPAKAN?</label><div class="row2"><div class="opt opt2 active" id="optKasih" onclick="setKembali('KASIH')">Dikasihkan ke<br>Pelanggan</div><div class="opt opt2" id="optDeposit" onclick="setKembali('DEPOSIT')">Jadi DEPOSIT / Titip<br>di Toska</div></div>
+<button class="btn" onclick="simpan()">+ Simpan Transaksi</button></div>
+<div class="box"><h2>Transaksi Terakhir</h2><div id="listTransaksi"></div></div>
+</div>
+
+<!-- 2. DEPOSIT -->
+<div id="page-deposit" class="hidden">
+<div class="box"><h2>Saldo Deposit Pelanggan</h2><p>Uang titipan yang belum diambil / belum dipakai.</p>
+<div class="row2"><div class="card"><span>TOTAL DEPOSIT AKTIF</span><b id="totalDep">Rp 0</b></div><div class="card"><span>PELANGGAN</span><b id="jmlDep">0 Orang</b></div></div><div id="infoDepPelanggan" style="margin-top:12px;font-size:13px"></div></div>
+<div class="box"><h2>Pakai Deposit / Bayar Kekurangan</h2><p>Potong saldo deposit untuk bayar laundry hari ini.</p>
+<label>NAMA PELANGGAN</label><select id="depNama"></select>
+<label>NOMINAL DIPAKAI (RP)</label><input id="depNominal" type="number" placeholder="50000">
+<label>KETERANGAN</label><input id="depKet" placeholder="Contoh: Bayar laundry 26 Nov / Ambil kembalian">
+<button class="btn btn-orange" onclick="potongDeposit()">POTONG DEPOSIT</button></div>
+<div class="box"><h2>Daftar Deposit Aktif</h2><table><thead><tr><th>Pelanggan</th><th>Saldo</th><th></th></tr></thead><tbody id="tbodyDep"></tbody></table></div>
+</div>
+
+<!-- 3. LAPORAN HARIAN -->
+<div id="page-laporan" class="hidden">
+<div class="box"><h2>Laporan Harian</h2><p>Closing malam - cek semua angka sebelum kirim.</p>
+<label>PILIH TANGGAL</label><input id="tglPilih" type="date" onchange="render()">
+<div class="lap-head"><h1>TOSKA LAUNDRY</h1><div style="font-size:13px;color:#64748b">Laporan Keuangan Harian</div><b id="tglJudul"></b></div>
+<div class="lap-row"><span>Omset (Total Tagihan)</span><b id="lapOmset">Rp 0</b></div>
+<div class="lap-row"><span>• Cash Masuk (Uang Diterima)</span><b id="lapCash">Rp 0</b></div>
+<div class="lap-row"><span>• Non Cash Masuk</span><b id="lapNon">Rp 0</b></div>
+<div class="lap-row"><span>Total Pengeluaran</span><b class="red" id="lapKeluar">Rp 0</b></div>
+<div class="lap-row"><span>• Pengeluaran Cash</span><b id="lapKeluarCash">Rp 0</b></div>
+<div class="lap-row"><span>• Pengeluaran Non Cash</span><b id="lapKeluarNon">Rp 0</b></div>
+<div class="lap-row"><span>Deposit Masuk Hari Ini (Titipan)</span><b id="lapDepMasuk">Rp 0</b></div>
+<div class="lap-row"><span>Deposit Dipakai Hari Ini</span><b id="lapDepPakai">Rp 0</b></div>
+<div class="profit"><span>PROFIT (Omset - Pengeluaran)</span><span id="lapProfit">Rp 0</span></div>
+<div class="laci"><span>REAL CASH DI LACI</span><span id="lapLaci">Rp 0</span></div>
+<div style="font-size:12px;color:#64748b;padding:6px 2px">Cash Masuk - Cash Keluar - Kembalian Dikasih</div>
+<div class="hutang"><span>TOTAL DEPOSIT PELANGGAN (Hutang Toska)</span><span id="lapHutang">Rp 0</span></div>
+<div class="rincian"><h3>Rincian Pemasukan:</h3><div id="rincianMasuk"></div><h3>Rincian Pengeluaran:</h3><div id="rincianKeluar"></div><h3>Rincian Deposit:</h3><div id="rincianDep"></div></div>
+<div class="ttd"><div>Admin,<br><b>___________________</b></div><div>Manager,<br><b>Bpk. Peri Perdiana</b></div></div>
+<button class="btn" onclick="window.print()">DOWNLOAD PDF / CETAK LAPORAN</button>
+<button class="btn btn-green" onclick="kirimWA()">KIRIM LAPORAN KE WHATSAPP MANAGER</button>
+<label>NOMOR WA MANAGER (GANTI SEKALI AJA)</label><input id="waManager" value="6285221680807" oninput="saveWA()">
+<div class="hint">1. Klik Download PDF dulu &gt; Save as PDF<br>2. Klik Kirim WA &gt; Pilih file PDF tadi untuk dilampirkan</div></div>
+<div class="box"><h2>Tambah Pengeluaran Hari Ini</h2><p>Contoh: Beli detergen, plastik, bensin, dll.</p><label>NOMINAL PENGELUARAN (RP)</label><input id="outNominal" type="number" placeholder="20000"><label>KETERANGAN</label><input id="outKet" placeholder="Contoh: Beli detergen"><label>METODE</label><div class="row2"><div class="opt opt2 active" id="outCash" onclick="setOut('CASH')">CASH</div><div class="opt opt2" id="outNon" onclick="setOut('NON CASH')">NON CASH</div></div><button class="btn btn-orange" onclick="tambahKeluar()">+ Simpan Pengeluaran</button><div id="listKeluar"></div></div>
+<div class="box"><h2>Riwayat Hari Ini</h2><div id="listLap"></div></div>
+<div class="footer">© 2026 TOSKA LAUNDRY — ALL RIGHTS RESERVED</div>
+</div>
+
+<!-- 4. REKAP KARPET -->
+<div id="page-karpet" class="hidden">
+<div class="box"><h2>Toska Laundry Management System</h2><p>Rekap karpet per karyawan. Komisi otomatis dari produksi, dikurangi kasbon.</p>
+<label>PILIH KARYAWAN</label><div class="row2"><select id="karNama"></select><button class="btn2" style="padding:13px;border-radius:10px;font-weight:800;cursor:pointer" onclick="hapusKaryawan()">Hapus</button></div>
+<label>TAMBAH KARYAWAN BARU</label><div class="row2"><input id="karBaru" placeholder="Nama karyawan"><button class="btn2" style="padding:13px;border-radius:10px;font-weight:800;cursor:pointer" onclick="tambahKaryawan()">+ Tambah Karyawan</button></div>
+<div class="cards" style="margin-top:16px"><div class="card"><span>TOTAL KOMISI</span><b id="karKomisi">Rp 0</b></div><div class="card"><span>TOTAL KASBON</span><b id="karKasbon">Rp 0</b></div><div class="card"><span>SISA HARUS DIBAYAR</span><b id="karSisa">Rp 0</b></div></div></div>
+<div class="box"><h2>Input Selesai Produksi</h2>
+<label>NAMA PELANGGAN</label><input id="prodPelanggan" placeholder="Nama pelanggan karpet">
+<label>TANGGAL SELESAI</label><input id="prodTgl" type="date">
+<label>ITEM</label><div class="row4"><div class="opt active" data-item="Karpet" onclick="setItem(this)">Karpet</div><div class="opt" data-item="Kasur Lantai" onclick="setItem(this)">Kasur Lantai</div><div class="opt" data-item="Bantal" onclick="setItem(this)">Bantal</div><div class="opt" data-item="Boneka" onclick="setItem(this)">Boneka</div></div>
+<label>JUMLAH</label><input id="prodJml" type="number" value="1" oninput="hitungKomisi()">
+<label>SATUAN</label><div class="row2"><div class="opt active" data-sat="Meter" onclick="setSat(this)">Meter</div><div class="opt" data-sat="Satuan / pcs" onclick="setSat(this)">Satuan / pcs</div></div>
+<label>HARGA (RP)</label><input id="prodHarga" type="number" value="10000" oninput="hitungKomisi()">
+<label>KOMISI OTOMATIS (RP)</label><input id="prodKomisi" type="number" value="10000" readonly>
+<button class="btn" onclick="simpanProduksi()">Simpan Produksi</button></div>
+<div class="box"><h2>Kasbon</h2><label>TANGGAL KASBON</label><input id="kasTgl" type="date"><label>NILAI KASBON (RP)</label><input id="kasNilai" type="number" placeholder="10000"><button class="btn" onclick="simpanKasbon()">Simpan Kasbon</button></div>
+<div class="box"><h2>Tracking Pelanggan</h2><label>CARI NAMA PELANGGAN</label><input id="trackCari" placeholder="Cari nama pelanggan..." oninput="renderKarpet()"><div id="trackHasil"></div></div>
+<div class="box"><h2>Riwayat & Laporan Karpet</h2><label>DARI TANGGAL</label><input id="karDari" type="date"><label>SAMPAI TANGGAL</label><input id="karSampai" type="date"><button class="btn btn2" onclick="renderKarpet()">▽ Tampilkan</button><button class="btn" onclick="window.print()">⬇️ Download PDF</button><button class="btn btn-green" onclick="kirimWAKarpet()">💬 Kirim WhatsApp</button><div id="riwayatKarpet" style="margin-top:14px"></div></div>
+</div>
+
+<script>
+let metode='CASH',kembaliKe='KASIH',outMetode='CASH',itemSel='Karpet',satSel='Meter';
+let transaksi=JSON.parse(localStorage.getItem('toska_trx')||'[]');
+let deposit=JSON.parse(localStorage.getItem('toska_dep')||'{}');
+let keluar=JSON.parse(localStorage.getItem('toska_out')||'[]');
+let karyawan=JSON.parse(localStorage.getItem('toska_kar_nama')||'["Ahmad"]');
+let produksi=JSON.parse(localStorage.getItem('toska_prod')||'[]');
+let kasbon=JSON.parse(localStorage.getItem('toska_kasbon')||'[]');
+function rp(n){return 'Rp '+(n||0).toLocaleString('id-ID')}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function fmtTgl(s){return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function save(){localStorage.setItem('toska_trx',JSON.stringify(transaksi));localStorage.setItem('toska_dep',JSON.stringify(deposit));localStorage.setItem('toska_out',JSON.stringify(keluar));localStorage.setItem('toska_kar_nama',JSON.stringify(karyawan));localStorage.setItem('toska_prod',JSON.stringify(produksi));localStorage.setItem('toska_kasbon',JSON.stringify(kasbon))}
+function saveWA(){localStorage.setItem('toska_wa',document.getElementById('waManager').value)}
+function tab(p){['input','deposit','laporan','karpet'].forEach(x=>{document.getElementById('page-'+x).classList.toggle('hidden',x!==p);document.getElementById('t'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===p)});render();renderKarpet()}
+function setMetode(m){metode=m;document.getElementById('optCash').classList.toggle('active',m=='CASH');document.getElementById('optNon').classList.toggle('active',m!='CASH')}
+function setKembali(k){kembaliKe=k;document.getElementById('optKasih').classList.toggle('active',k=='KASIH');document.getElementById('optDeposit').classList.toggle('active',k=='DEPOSIT')}
+function setOut(m){outMetode=m;document.getElementById('outCash').classList.toggle('active',m=='CASH');document.getElementById('outNon').classList.toggle('active',m!='CASH')}
+function setItem(el){itemSel=el.dataset.item;document.querySelectorAll('[data-item]').forEach(e=>e.classList.toggle('active',e==el))}
+function setSat(el){satSel=el.dataset.sat;document.querySelectorAll('[data-sat]').forEach(e=>e.classList.toggle('active',e==el))}
+function hitung(){let t=+document.getElementById('tagihan').value||0,b=+document.getElementById('bayar').value||0,s=b-t;if(s>=0){document.getElementById('txtKembali').innerText='Kembalian: '+rp(s);document.getElementById('txtKembali2').innerText='Pelanggan bayar lebih. Pilih di bawah: dikasihkan langsung atau dititip jadi Deposit?'}else{document.getElementById('txtKembali').innerText='Kurang Bayar: '+rp(Math.abs(s));document.getElementById('txtKembali2').innerText='Uang diterima masih kurang dari tagihan.'}}
+function hitungKomisi(){let j=+document.getElementById('prodJml').value||0,h=+document.getElementById('prodHarga').value||0;document.getElementById('prodKomisi').value=j*h}
+function simpan(){let nama=document.getElementById('nama').value.trim(),t=+document.getElementById('tagihan').value||0,b=+document.getElementById('bayar').value||0;if(!nama)return alert('Isi nama pelanggan dulu!');if(!t)return alert('Isi total tagihan!');let kemb=Math.max(0,b-t),jd=0,kasih=0;if(kemb>0){if(kembaliKe=='DEPOSIT'){jd=kemb;deposit[nama]=(deposit[nama]||0)+kemb}else{kasih=kemb}}transaksi.unshift({nama,t,b,kemb,jd,kasih,metode,tgl:todayStr(),jam:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});save();document.getElementById('nama').value='';alert('Tersimpan!');render()}
+function potongDeposit(){let n=document.getElementById('depNama').value,nom=+document.getElementById('depNominal').value||0,ket=document.getElementById('depKet').value||'Bayar laundry';if(!deposit[n])return alert('Pilih pelanggan yang punya deposit!');if(!nom)return alert('Isi nominal!');if(nom>deposit[n])return alert('Depositnya cuma '+rp(deposit[n]));deposit[n]-=nom;if(deposit[n]==0)delete deposit[n];transaksi.unshift({nama:n,t:nom,b:nom,kemb:0,jd:0,kasih:0,metode:'DEPOSIT',tgl:todayStr(),jam:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),depPakai:nom,ket});save();alert('Deposit terpotong '+rp(nom));render()}
+function tambahKeluar(){let nom=+document.getElementById('outNominal').value||0,ket=document.getElementById('outKet').value||'Pengeluaran';if(!nom)return alert('Isi nominal pengeluaran!');keluar.unshift({nom,ket,metode:outMetode,tgl:todayStr()});save();document.getElementById('outNominal').value='';document.getElementById('outKet').value='';alert('Pengeluaran tersimpan!');render()}
+function hapusDep(n){if(confirm('Hapus deposit '+n+'?')){delete deposit[n];save();render()}}
+function tambahKaryawan(){let n=document.getElementById('karBaru').value.trim();if(!n)return alert('Isi nama karyawan!');if(karyawan.includes(n))return alert('Udah ada!');karyawan.push(n);document.getElementById('karBaru').value='';save();renderKarpet();alert('Karyawan '+n+' ditambah!')}
+function hapusKaryawan(){let n=document.getElementById('karNama').value;if(!confirm('Hapus karyawan '+n+'? Riwayatnya ikut kehapus.'))return;karyawan=karyawan.filter(x=>x!=n);produksi=produksi.filter(x=>x.kar!=n);kasbon=kasbon.filter(x=>x.kar!=n);save();renderKarpet()}
+function simpanProduksi(){let kar=document.getElementById('karNama').value,pel=document.getElementById('prodPelanggan').value.trim()||kar;let j=+document.getElementById('prodJml').value||0,h=+document.getElementById('prodHarga').value||0,k=j*h;if(!j||!h)return alert('Isi jumlah & harga!');produksi.unshift({kar,pelanggan:pel,tgl:document.getElementById('prodTgl').value||todayStr(),item:itemSel,jml:j,sat:satSel,harga:h,komisi:k});save();alert('Produksi tersimpan! Komisi '+rp(k));renderKarpet()}
+function simpanKasbon(){let kar=document.getElementById('karNama').value,n=+document.getElementById('kasNilai').value||0;if(!n)return alert('Isi nilai kasbon!');kasbon.unshift({kar,tgl:document.getElementById('kasTgl').value||todayStr(),nilai:n});save();alert('Kasbon '+rp(n)+' tersimpan!');renderKarpet()}
+
+/* ===== FORMAT WA LAPORAN HARIAN ===== */
+function kirimWA(){
+let tgl=document.getElementById('tglPilih').value||todayStr(),hari=transaksi.filter(x=>x.tgl==tgl),outHari=keluar.filter(x=>x.tgl==tgl);
+let omset=hari.reduce((a,b)=>a+b.t,0),cash=hari.filter(x=>x.metode=='CASH').reduce((a,b)=>a+b.b,0),non=hari.filter(x=>x.metode=='NON CASH').reduce((a,b)=>a+b.b,0);
+let kTotal=outHari.reduce((a,b)=>a+b.nom,0),kCash=outHari.filter(x=>x.metode=='CASH').reduce((a,b)=>a+b.nom,0);
+let kasih=hari.reduce((a,b)=>a+(b.kasih||0),0),laci=cash-kCash-kasih;
+let totalDep=Object.values(deposit).reduce((a,b)=>a+b,0);
+let kar=document.getElementById('karNama').value||'Ahmad';
+let kom=produksi.filter(x=>x.kar==kar).reduce((a,b)=>a+b.komisi,0);
+let rincianMasuk=hari.length?hari.map(x=>`• ${x.nama}: ${rp(x.t)} (${x.metode})`).join('\n'):'• Tidak ada -';
+let rincianKeluar=outHari.length?outHari.map(x=>`• ${x.ket} - ${rp(x.nom)} (${x.metode})`).join('\n'):'• Tidak ada -';
+let rincianDep=hari.filter(x=>x.jd>0||x.depPakai>0).length?hari.filter(x=>x.jd>0||x.depPakai>0).map(x=>`• ${x.nama}: ${x.jd>0?'Masuk '+rp(x.jd):'Dipakai '+rp(x.depPakai)}`).join('\n'):'• Tidak ada -';
+let teks=`LAPORAN HARIAN TOSKA LAUNDRY\n${fmtTgl(tgl)}\n-------------------------\n\nOMSET: ${rp(omset)}\n• Cash Masuk: ${rp(cash)}\n• Non Cash Masuk: ${rp(non)}\n\nPENGELUARAN: ${rp(kTotal)}\n• Cash: ${rp(kCash)}\n• Non Cash: ${rp(kTotal-kCash)}\n\nPROFIT (Omset - Pengeluaran): ${rp(omset-kTotal)}\nREAL CASH DI LACI: ${rp(laci)}\nTOTAL DEPOSIT PELANGGAN: ${rp(totalDep)}\nTOTAL KOMISI: ${rp(kom)}\n\nRincian Pemasukan:\n${rincianMasuk}\n\nRincian Pengeluaran:\n${rincianKeluar}\n\nRincian Deposit:\n${rincianDep}\n\nPDF lengkap sudah saya download,\nsaya lampirkan di chat ini ya Pak.\nTerima kasih.`;
+window.open('https://wa.me/'+(document.getElementById('waManager').value||'6285221680807')+'?text='+encodeURIComponent(teks),'_blank');
+}
+
+/* ===== FORMAT WA KARPET ===== */
+function kirimWAKarpet(){
+let kar=document.getElementById('karNama').value||'Ahmad';
+let dari=document.getElementById('karDari').value||todayStr(),sampai=document.getElementById('karSampai').value||todayStr();
+let filt=produksi.filter(x=>x.kar==kar&&x.tgl>=dari&&x.tgl<=sampai);
+let omset=filt.reduce((a,b)=>a+b.harga,0);
+let rincian=filt.length?filt.map(x=>`• ${x.pelanggan}: ${x.item} ${x.jml} ${x.sat}, Harga ${rp(x.harga)}, Komisi ${rp(x.komisi)}`).join('\n'):'• Tidak ada -';
+let kasList=kasbon.filter(x=>x.kar==kar);
+let rincianKas=kasList.length?kasList.map(x=>`• ${x.kar}: ${rp(x.nilai)} (${x.tgl})`).join('\n'):'• Tidak ada -';
+let tglJudul=dari==sampai?fmtTgl(dari):fmtTgl(dari)+' s/d '+fmtTgl(sampai);
+let teks=`REKAP KARPET TOSKA LAUNDRY\n${tglJudul}\nKaryawan: ${kar}\n-------------------------\nOMSET: ${rp(omset)}\n\nRincian Pemasukan:\n${rincian}\n\nRincian Kasbon\n${rincianKas}\n\nPDF lengkap sudah saya download,\nsaya lampirkan di chat ini ya Pak.\nTerima kasih.`;
+window.open('https://wa.me/'+(document.getElementById('waManager').value||'6285221680807')+'?text='+encodeURIComponent(teks),'_blank');
+}
+
+function renderKarpet(){
+let kar=document.getElementById('karNama').value||karyawan[0]||'Ahmad';
+document.getElementById('karNama').innerHTML=karyawan.map(n=>`<option value="${n}" ${n==kar?'selected':''}>${n}</option>`).join('')||'<option>Ahmad</option>';
+kar=document.getElementById('karNama').value;
+let kom=produksi.filter(x=>x.kar==kar).reduce((a,b)=>a+b.komisi,0),kas=kasbon.filter(x=>x.kar==kar).reduce((a,b)=>a+b.nilai,0);
+document.getElementById('karKomisi').innerText=rp(kom);document.getElementById('karKasbon').innerText=rp(kas);document.getElementById('karSisa').innerText=rp(Math.max(0,kom-kas));
+let cari=(document.getElementById('trackCari').value||'').toLowerCase();
+let hasil=produksi.filter(x=>x.kar==kar&&(!cari||x.pelanggan.toLowerCase().includes(cari)));
+document.getElementById('trackHasil').innerHTML=hasil.length?hasil.slice(0,10).map(x=>`<div class="item"><b>${x.pelanggan}</b> - ${x.item} ${x.jml} ${x.sat}<br><small>${x.tgl} • Komisi ${rp(x.komisi)}</small></div>`).join(''):'<p style="color:#94a3b8">Belum ada data</p>';
+let dari=document.getElementById('karDari').value||todayStr(),sampai=document.getElementById('karSampai').value||todayStr();
+let filt=produksi.filter(x=>x.kar==kar&&x.tgl>=dari&&x.tgl<=sampai);
+document.getElementById('riwayatKarpet').innerHTML=filt.length?filt.map(x=>`<div class="item"><b>${x.pelanggan}</b> - ${x.item} ${x.jml} ${x.sat}<br><small>${x.tgl} • Harga ${rp(x.harga)} • Komisi ${rp(x.komisi)}</small></div>`).join(''):'<p style="color:#94a3b8">Belum ada data di tanggal ini.</p>';
+}
+function render(){
+let tgl=document.getElementById('tglPilih').value||todayStr();document.getElementById('tglPilih').value=tgl;
+let hari=transaksi.filter(x=>x.tgl==tgl),outHari=keluar.filter(x=>x.tgl==tgl);
+document.getElementById('listTransaksi').innerHTML=transaksi.slice(0,10).map(x=>`<div class="item"><div><b>${x.nama}</b><br><small>${x.tgl} ${x.jam||''} • ${x.metode}</small></div><div><b>${rp(x.t)}</b></div></div>`).join('')||'Belum ada transaksi.';
+let totalDep=Object.values(deposit).reduce((a,b)=>a+b,0);
+document.getElementById('totalDep').innerText=rp(totalDep);document.getElementById('jmlDep').innerText=Object.keys(deposit).length+' Orang';
+document.getElementById('depNama').innerHTML=Object.keys(deposit).map(n=>`<option value="${n}">${n} - ${rp(deposit[n])}</option>`).join('')||'<option value="">Tidak ada deposit</option>';
+document.getElementById('infoDepPelanggan').innerHTML=document.getElementById('depNama').value?('Saldo <b>'+document.getElementById('depNama').value+'</b>: <b>'+rp(deposit[document.getElementById('depNama').value]||0)+'</b>'):'';
+document.getElementById('tbodyDep').innerHTML=Object.entries(deposit).map(([n,v])=>`<tr><td><b>${n}</b></td><td>${rp(v)}</td><td><button class="del" onclick="hapusDep('${n}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="3">Belum ada deposit aktif</td></tr>';
+let omset=hari.reduce((a,b)=>a+b.t,0),cash=hari.filter(x=>x.metode=='CASH').reduce((a,b)=>a+b.b,0),non=hari.filter(x=>x.metode=='NON CASH').reduce((a,b)=>a+b.b,0);
+let kTotal=outHari.reduce((a,b)=>a+b.nom,0),kCash=outHari.filter(x=>x.metode=='CASH').reduce((a,b)=>a+b.nom,0);
+let depMasuk=hari.reduce((a,b)=>a+(b.jd||0),0),depPakai=hari.reduce((a,b)=>a+(b.depPakai||0),0),kasih=hari.reduce((a,b)=>a+(b.kasih||0),0),laci=cash-kCash-kasih;
+document.getElementById('tglJudul').innerText=fmtTgl(tgl);
+document.getElementById('lapOmset').innerText=rp(omset);document.getElementById('lapCash').innerText=rp(cash);document.getElementById('lapNon').innerText=rp(non);
+document.getElementById('lapKeluar').innerText=rp(kTotal);document.getElementById('lapKeluarCash').innerText=rp(kCash);document.getElementById('lapKeluarNon').innerText=rp(kTotal-kCash);
+document.getElementById('lapDepMasuk').innerText=rp(depMasuk);document.getElementById('lapDepPakai').innerText=rp(depPakai);document.getElementById('lapProfit').innerText=rp(omset-kTotal);
+document.getElementById('lapLaci').innerText=rp(laci);document.getElementById('lapHutang').innerText=rp(totalDep);
+document.getElementById('rincianMasuk').innerHTML=hari.filter(x=>!x.depPakai).length?hari.filter(x=>!x.depPakai).map(x=>`<p>• ${x.nama} - ${rp(x.t)} (${x.metode})</p>`).join(''):'<p>Tidak ada pemasukan</p>';
+document.getElementById('rincianKeluar').innerHTML=outHari.length?outHari.map(x=>`<p>• ${x.ket} - ${rp(x.nom)} (${x.metode})</p>`).join(''):'<p>Tidak ada pengeluaran</p>';
+document.getElementById('rincianDep').innerHTML=(hari.filter(x=>x.jd>0||x.depPakai>0).length)?hari.filter(x=>x.jd>0||x.depPakai>0).map(x=>`<p>• ${x.nama} - ${x.jd>0?'Masuk '+rp(x.jd):'Dipakai '+rp(x.depPakai)}</p>`).join(''):'<p>Tidak ada deposit hari ini</p>';
+document.getElementById('listKeluar').innerHTML=outHari.map(x=>`<div class="item"><b>${x.ket}</b><span>${rp(x.nom)} • ${x.metode}</span></div>`).join('')||'';
+document.getElementById('listLap').innerHTML=hari.length?hari.map(x=>`<div class="item"><div><b>${x.nama}</b><br><small>${x.metode} ${x.ket?'• '+x.ket:''}</small></div><div><b>${rp(x.t)}</b></div></div>`).join(''):'Belum ada transaksi tanggal ini.';
+let savedWA=localStorage.getItem('toska_wa');if(savedWA)document.getElementById('waManager').value=savedWA;
+}
+document.getElementById('tglPilih').value=todayStr();document.getElementById('prodTgl').value=todayStr();document.getElementById('kasTgl').value=todayStr();document.getElementById('karDari').value=todayStr();document.getElementById('karSampai').value=todayStr();hitung();hitungKomisi();render();renderKarpet();
+</script>
+</body>
+</html>
